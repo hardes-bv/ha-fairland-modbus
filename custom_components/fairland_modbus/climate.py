@@ -174,8 +174,12 @@ class FairlandClimate(FairlandEntity, ClimateEntity):
         """Set the setpoint, switching function first if asked to."""
         if (hvac_mode := kwargs.get(ATTR_HVAC_MODE)) is not None:
             await self.async_set_hvac_mode(hvac_mode)
+        temperature: float = kwargs[ATTR_TEMPERATURE]
+        if self.hass.config.units.temperature_unit != self.native_temperature_unit:
+            # Converted by Home Assistant, and the board takes whole degrees only.
+            temperature = round(temperature)
         await self._async_write(
-            self._heat_pump.async_set_target_temperature(kwargs[ATTR_TEMPERATURE])
+            self._heat_pump.async_set_target_temperature(temperature)
         )
 
     @override

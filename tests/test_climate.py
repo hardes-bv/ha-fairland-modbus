@@ -3,6 +3,7 @@
 from copy import deepcopy
 from datetime import timedelta
 from typing import Any
+from unittest.mock import MagicMock
 
 from fairland_modbus.heat_pump.testing import HEATING
 from freezegun.api import FrozenDateTimeFactory
@@ -42,6 +43,7 @@ from homeassistant.const import (
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 
 CLIMATE = "climate.fairland_heat_pump"
 COIL = 0x05
@@ -369,3 +371,36 @@ async def test_setpoint_the_library_refuses(
         )
     assert exc_info.value.translation_key == "invalid_value"
     assert writes == []
+
+
+@pytest.mark.parametrize(
+    ("fahrenheit", "raw"),
+    [
+        pytest.param(65, 96, id="lowest"),  # 18.3, sent as 18 degrees
+        pytest.param(81, 114, id="rounded_down"),  # 27.2, sent as 27 degrees
+        pytest.param(82, 116, id="rounded_up"),  # 27.8, sent as 28 degrees
+        pytest.param(86, 120, id="exact"),  # 30 degrees
+        pytest.param(104, 140, id="highest"),  # 40 degrees
+    ],
+)
+async def test_fahrenheit_setpoint(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    mock_get_unit: MagicMock,
+    writes: list[WriteEvent],
+    fahrenheit: int,
+    raw: int,
+) -> None:
+    """Test a setpoint in Fahrenheit goes to the nearest whole degree Celsius."""
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    mock_config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(mock_config_entry.entry_id)
+    await hass.async_block_till_done()
+
+    await hass.services.async_call(
+        CLIMATE_DOMAIN,
+        SERVICE_SET_TEMPERATURE,
+        {ATTR_ENTITY_ID: CLIMATE, ATTR_TEMPERATURE: fahrenheit},
+        blocking=True,
+    )
+    assert writes == [WriteEvent("holding", 3, [raw], FC06)]
