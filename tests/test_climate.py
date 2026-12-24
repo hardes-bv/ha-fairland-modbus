@@ -128,7 +128,7 @@ def writes(mock_unit: MockModbusUnit) -> list[WriteEvent]:
             id="cooling_setpoint_with_mode",
         ),
         pytest.param(
-            _image(holding={0: 0}),
+            {**HEATING, "holding": {**HEATING["holding"], 0: 0}},
             CLIMATE_DOMAIN,
             SERVICE_SET_TEMPERATURE,
             CLIMATE,
