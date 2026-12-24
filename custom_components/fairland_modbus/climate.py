@@ -109,7 +109,10 @@ class FairlandClimate(FairlandEntity, ClimateEntity):
     @property
     def _limits(self) -> tuple[int, int]:
         """The setpoint range of the current function."""
-        function = self._heat_pump.function or Function.HEATING
+        # Function.AUTO is 0, so a truth test would drop it.
+        function = self._heat_pump.function
+        if function is None:
+            function = Function.HEATING
         return self._heat_pump.target_temperature_limits(function)
 
     @property
