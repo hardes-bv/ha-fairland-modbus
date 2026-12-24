@@ -13,7 +13,7 @@ use the [Fairland (iGarden)](https://github.com/siedi/ha-fairland) integration.
 
 | Device | Status |
 | --- | --- |
-| Inverter pool heat pumps with an MWH216 or MWH298 board (Fairland IPHCR and InverX, and the same board under other brands, such as the Geco GEPAC08) | Climate entity: on and off, heat, cool and automatic, setpoints and working modes. The test package this code comes from ran on a GEPAC08 with an MWH298-V3 board. |
+| Inverter pool heat pumps with an MWH216 or MWH298 board (Fairland IPHCR and InverX, and the same board under other brands, such as the Geco GEPAC08) | Climate entity: on and off, heat, cool and automatic, setpoints and working modes. [Sensors](#sensors): temperatures, compressor, fault code and diagnostics. The test package this code comes from ran on a GEPAC08 with an MWH298-V3 board. |
 
 The device support comes from the [fairland-modbus](https://github.com/hardes-bv/python-fairland-modbus)
 library, which Home Assistant installs from PyPI.
@@ -42,6 +42,22 @@ Swap `A` and `B` if the heat pump does not answer. The board answers at Modbus a
 Go to **Settings** > **Devices & services** > **Add integration**, select
 **Fairland (Modbus)**, then choose the network or the serial port and enter the gateway
 address or the adapter.
+
+## Sensors
+
+Enabled by default:
+
+- **Inlet water temperature**, **Outlet water temperature** and **Ambient temperature**.
+- **Compressor speed**, in percent, and **Compressor current**, in amperes.
+- **Fault**: the active fault or protection code, like *E3: no water flow*, or *No fault*.
+  When several codes are active, it shows only the first one: E codes, then P, then F.
+
+Diagnostic sensors, disabled by default. Enable the ones you need on the device page:
+
+- **Exhaust gas temperature**, **Evaporator coil temperature**, **Suction gas temperature**,
+  **Heat exchanger coil temperature** and **Cooling plate temperature**.
+- **Compressor frequency** and **Compressor target frequency**.
+- **PFC voltage**, **Expansion valve opening** and **Fan speed**.
 
 ## Development
 
