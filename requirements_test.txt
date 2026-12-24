@@ -1,5 +1,6 @@
 # Pinned to the Home Assistant release the tests run on, 2026.11.1.
-pytest-homeassistant==2026.11.1
+# The bluetooth extra pins habluetooth, which the test fixtures patch.
+pytest-homeassistant[bluetooth]==2026.11.1
 # The device library, at the version in manifest.json.
 fairland-modbus==0.1.1
 # The modbus integration's requirements in Home Assistant 2026.11.1.
